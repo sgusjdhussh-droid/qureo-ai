@@ -447,6 +447,12 @@ export default function App() {
   const filteredDiscover = users.filter(
     (u) => !q || u.username.includes(q),
   );
+  const discoverFriends = filteredDiscover.filter(
+    (u) => friendshipWith(u.id)?.status === 'accepted',
+  );
+  const discoverOtherUsers = filteredDiscover.filter(
+    (u) => friendshipWith(u.id)?.status !== 'accepted',
+  );
 
   const renderFriendAction = (u: Profile) => {
     if (!me) return null;
@@ -470,6 +476,23 @@ export default function App() {
       </button>
     );
   };
+
+  const renderDiscoverRow = (u: Profile) => (
+    <div key={u.id} className="user-row" onClick={() => openChat(u)} style={{ cursor: 'pointer' }}>
+      <Avatar user={u} />
+      <div className="u-main">
+        <div className="u-name">
+          <span className="handle">@{u.username}</span>
+          {isOnline(u) && <span style={{ color: 'var(--green)', fontSize: 11 }}>● متصل</span>}
+        </div>
+        <div className="u-prev">
+          {u.hideLastSeen ? 'آخر ظهور مخفي 🔒' : formatLastSeen(u, me?.id ?? '')}
+          {u.bio ? ` • ${u.bio}` : ''}
+        </div>
+      </div>
+      {renderFriendAction(u)}
+    </div>
+  );
 
   const renderUserRow = (u: Profile, showPreview: boolean) => {
     const ms = msgsWith(u.id);
@@ -587,23 +610,18 @@ export default function App() {
 
           {tab === 'discover' && (
             <>
-              <div className="section-title">🌍 كل الناس اللي على الموقع ({filteredDiscover.length})</div>
-              {filteredDiscover.map((u) => (
-                <div key={u.id} className="user-row" onClick={() => openChat(u)} style={{ cursor: 'pointer' }}>
-                  <Avatar user={u} />
-                  <div className="u-main">
-                    <div className="u-name">
-                      <span className="handle">@{u.username}</span>
-                      {isOnline(u) && <span style={{ color: 'var(--green)', fontSize: 11 }}>● متصل</span>}
-                    </div>
-                    <div className="u-prev">
-                      {u.hideLastSeen ? 'آخر ظهور مخفي 🔒' : formatLastSeen(u, me?.id ?? '')}
-                      {u.bio ? ` • ${u.bio}` : ''}
-                    </div>
-                  </div>
-                  {renderFriendAction(u)}
+              <div className="section-title">🌍 الناس على همس ({filteredDiscover.length})</div>
+
+              <div className="section-title">💜 أصدقاؤك ({discoverFriends.length})</div>
+              {discoverFriends.map(renderDiscoverRow)}
+              {discoverFriends.length === 0 && (
+                <div className="empty-hint">
+                  لسه مفيش أصدقاء هنا — دور على حد باليوزرنيم واضغط «أضيف صديق» ✨
                 </div>
-              ))}
+              )}
+
+              <div className="section-title">🔭 باقي المستخدمين ({discoverOtherUsers.length})</div>
+              {discoverOtherUsers.map(renderDiscoverRow)}
               {filteredDiscover.length === 0 && (
                 <div className="empty-state">
                   <span className="big">🔍</span>
