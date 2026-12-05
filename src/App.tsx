@@ -99,6 +99,7 @@ export default function App() {
   const initialKind = useMemo<'supabase' | 'local'>(() => {
     const p = new URLSearchParams(window.location.search);
     if (p.get('mode') === 'demo') return 'local';
+    if (p.get('mode') === 'real') return 'supabase';
     if (localStorage.getItem('hams_mode') === 'local') return 'local';
     return 'supabase';
   }, []);
