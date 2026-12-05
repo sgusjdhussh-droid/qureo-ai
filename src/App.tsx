@@ -98,7 +98,7 @@ type Tab = 'chats' | 'discover' | 'requests';
 export default function App() {
   const initialKind = useMemo<'supabase' | 'local'>(() => {
     const p = new URLSearchParams(window.location.search);
-    if (p.get('mode') === 'demo') return 'local';
+    if (p.get('preview') === '1' || p.get('mode') === 'demo') return 'local';
     if (p.get('mode') === 'real') return 'supabase';
     if (localStorage.getItem('hams_mode') === 'local') return 'local';
     return 'supabase';
@@ -178,6 +178,13 @@ export default function App() {
         if (alive) setScreen('login');
       }
     });
+    if (
+      backend instanceof LocalBackend &&
+      new URLSearchParams(window.location.search).get('preview') === '1'
+    ) {
+      const previewUser = backend.demoUsers().find((user) => user.username === 'sara_ahmed');
+      if (previewUser) void backend.demoLoginAs(previewUser.id);
+    }
     return () => {
       alive = false;
       unsub();
@@ -547,6 +554,11 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {kind === 'local' && new URLSearchParams(window.location.search).get('preview') === '1' && (
+        <div className="preview-banner" role="status">
+          👀 معاينة بدون تسجيل — الحسابات والرسايل هنا تجريبية على جهازك
+        </div>
+      )}
       {/* ---------- sidebar ---------- */}
       <aside className="sidebar">
         <div className="side-header">
