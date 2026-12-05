@@ -90,6 +90,20 @@ export class SupabaseBackend implements ChatBackend {
     if (error) throw error;
   }
 
+  async signInAsGuest() {
+    // The project has email auto-confirm enabled. Use a random, non-routable-in-practice
+    // alias and strong random password so guests get a real authenticated Supabase session
+    // without entering personal information. Supabase persists the session in this browser.
+    const nonce = crypto.randomUUID();
+    const email = `guest-${nonce}@example.com`;
+    const password = `${crypto.randomUUID()}${crypto.randomUUID()}`;
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) throw error;
+    if (!data.session) {
+      throw new Error('الدخول السريع محتاج تأكيد تلقائي للإيميل في إعدادات الموقع. جرّب الإيميل أو الوضع التجريبي مؤقتاً.');
+    }
+  }
+
   async signInWithEmail(email: string, password: string) {
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),

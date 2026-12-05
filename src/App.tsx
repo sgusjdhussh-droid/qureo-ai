@@ -1057,6 +1057,18 @@ function LoginScreen({
     return msg;
   };
 
+  const doGuest = async () => {
+    setError(null); setNotice(null); setLoading(true);
+    try {
+      await backend.signInAsGuest();
+      setNotice('دخلت كزائر مجهول ✅ اختار يوزرنيمك وابدأ فوراً.');
+    } catch (e) {
+      setError(friendly(e));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const doGoogle = async () => {
     setError(null); setNotice(null); setLoading(true);
     try {
@@ -1148,13 +1160,18 @@ function LoginScreen({
 
           {kind === 'supabase' ? (
             <div className="stack">
+              <button className="btn btn-primary" onClick={() => void doGuest()} disabled={loading} style={{ width: '100%' }}>
+                {loading ? <span className="spinner" /> : '🕶️'}
+                ادخل فوراً كزائر مجهول
+              </button>
+              <p className="hint" style={{ textAlign: 'center', margin: 0 }}>
+                من غير جوجل ولا إيميل ولا كلمة سر — اختار يوزرنيم وابدأ. حساب الزائر محفوظ على المتصفح ده؛ لو بدّلت جهاز أو مسحت بيانات المتصفح مش هتقدر تسترجعه.
+              </p>
+              <div className="divider">أو سجّل دخول بحساب دائم</div>
               <button className="btn btn-google" onClick={() => void doGoogle()} disabled={loading}>
                 {loading ? <span className="spinner" /> : Icon.googleG}
                 الدخول بجوجل (Gmail)
               </button>
-              <p className="hint" style={{ textAlign: 'center', margin: 0 }}>
-                بيفتح صفحة جوجل الرسمية، وبعدها بترجع هنا تختار يوزرنيمك. من أي جهازين بنفس الحساب هتلاقي نفس الشات 🌍
-              </p>
               <div className="divider">أو بالإيميل</div>
               <div className="auth-tabs">
                 <button className={authTab === 'signin' ? 'active' : ''} onClick={() => setAuthTab('signin')}>تسجيل دخول</button>

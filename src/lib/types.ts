@@ -38,6 +38,8 @@ export interface ChatBackend {
   /** returns current auth user id (supabase) or demo profile id (local), null if signed out */
   currentUserId(): Promise<string | null>;
   signInWithGoogle(): Promise<void>;
+  /** Create a disposable, browser-persisted account without asking for an email/password. */
+  signInAsGuest(): Promise<void>;
   signInWithEmail(email: string, password: string): Promise<void>;
   signUpWithEmail(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;

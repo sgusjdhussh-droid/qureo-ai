@@ -226,6 +226,11 @@ export class LocalBackend implements ChatBackend {
     return this.db().profiles;
   }
 
+  async signInAsGuest(): Promise<void> {
+    const suffix = crypto.randomUUID().replace(/-/g, '').slice(0, 10);
+    await this.demoLoginNew(`guest_${suffix}`);
+  }
+
   async signInWithGoogle(): Promise<void> {
     throw new Error(
       'جوجل شغال في الوضع الحقيقي بس. فعّل وضع التجربة وادخل بيوزر تجريبي، أو فعّل Google في Supabase وادخل من الوضع الحقيقي.',
